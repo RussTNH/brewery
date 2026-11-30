@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/auth.php';
 brewery_admin_require_login();
+$csrfToken = brewery_admin_csrf_token();
 
 $file = __DIR__ . '/../live-data/data/events.json';
 $events = json_decode((string)@file_get_contents($file), true) ?: [];
@@ -28,6 +29,7 @@ body{font-family:Arial,sans-serif;background:#c82020;margin:0;color:#211b15}.wra
 <main class="wrap"><section class="panel">
 <h1><?= $id === null ? 'Add Event' : 'Edit Event' ?></h1>
 <form action="save_event.php" method="post" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8')?>">
 <?php if ($id !== null): ?><input type="hidden" name="id" value="<?=$id?>"><?php endif; ?>
 <div class="field"><label>Event title</label><input type="text" name="title" required value="<?=htmlspecialchars($event['title'] ?? '')?>"></div>
 <div class="field"><label>Date</label><input type="date" name="date" value="<?=htmlspecialchars($event['date'] ?? '')?>"></div>

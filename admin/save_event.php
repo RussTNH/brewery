@@ -1,7 +1,12 @@
 <?php
 require_once __DIR__ . '/auth.php';
 brewery_admin_require_login();
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { header('Location: index.php'); exit; }
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    header('Allow: POST');
+    http_response_code(405);
+    exit('Method not allowed.');
+}
+brewery_admin_require_valid_csrf();
 
 $file = __DIR__ . '/../live-data/data/events.json';
 $uploadsDir = __DIR__ . '/../live-data/uploads';

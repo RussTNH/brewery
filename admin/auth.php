@@ -2,7 +2,23 @@
 
 function brewery_admin_is_https(): bool
 {
-    return !empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off';
+    $https = strtolower(trim((string)($_SERVER['HTTPS'] ?? '')));
+    if ($https !== '' && $https !== 'off' && $https !== '0') {
+        return true;
+    }
+
+    if (strtolower(trim((string)($_SERVER['REQUEST_SCHEME'] ?? ''))) === 'https') {
+        return true;
+    }
+
+    if ((string)($_SERVER['SERVER_PORT'] ?? '') === '443') {
+        return true;
+    }
+
+    // Plesk commonly terminates TLS at nginx before proxying the request to
+    // Apache/PHP-FPM. Its proxy supplies the original request scheme here.
+    $forwardedProto = explode(',', (string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''))[0];
+    return strtolower(trim($forwardedProto)) === 'https';
 }
 
 function brewery_admin_start_session(): void
@@ -70,12 +86,41 @@ function brewery_admin_external_username(): string
         return '';
     }
 
-    return trim((string)($_SERVER['REMOTE_USER'] ?? ''));
+    foreach (['REMOTE_USER', 'REDIRECT_REMOTE_USER'] as $serverKey) {
+        $username = trim((string)($_SERVER[$serverKey] ?? ''));
+        if ($username !== '') {
+            return $username;
+        }
+    }
+
+    return '';
 }
 
 function brewery_admin_uses_external_auth(): bool
 {
     return brewery_admin_external_username() !== '';
+}
+
+function brewery_admin_csrf_token(): string
+{
+    brewery_admin_start_session();
+    $token = (string)($_SESSION['brewery_admin_csrf'] ?? '');
+    if (strlen($token) !== 64 || !ctype_xdigit($token)) {
+        $token = bin2hex(random_bytes(32));
+        $_SESSION['brewery_admin_csrf'] = $token;
+    }
+
+    return $token;
+}
+
+function brewery_admin_require_valid_csrf(): void
+{
+    $sessionToken = brewery_admin_csrf_token();
+    $submittedToken = (string)($_POST['csrf_token'] ?? '');
+    if ($submittedToken === '' || !hash_equals($sessionToken, $submittedToken)) {
+        http_response_code(403);
+        exit('This request has expired. Return to the admin page and try again.');
+    }
 }
 
 function brewery_admin_verify_password(string $password): bool

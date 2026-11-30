@@ -24,7 +24,9 @@ locally.
 - On Plesk accounts that provide **Password-Protected Directories**, protect the
   `admin` directory and add a Plesk user for it. The admin pages recognise the
   server-verified `REMOTE_USER`, so no application password setting is needed.
-  Always access the protected directory over HTTPS.
+  This directory user is separate from the main Plesk control-panel account;
+  change its password under **Password-Protected Directories > /admin**. Always
+  access the protected directory over HTTPS.
 - Alternatively, before using `/admin/`, create a hash with PHP's
   `password_hash(..., PASSWORD_DEFAULT)`. For Plesk/PHP-FPM, Base64-encode that
   hash and set it as `BREWERY_ADMIN_PASSWORD_HASH_B64`; Base64 avoids PHP-FPM

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/auth.php';
 brewery_admin_require_login();
+$csrfToken = brewery_admin_csrf_token();
 
 $dataFile = __DIR__ . '/../live-data/data/beers.json';
 $beers = json_decode((string)@file_get_contents($dataFile), true);
@@ -35,6 +36,7 @@ body{font-family:Arial,sans-serif;background:#c82020;margin:0;color:#211b15}.wra
 <body><main class="wrap"><section class="panel">
 <h1><?= $id === null ? 'Add Ale' : 'Edit Ale' ?></h1>
 <form action="save_beer.php" method="post" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="<?=e($csrfToken)?>">
 <?php if ($id !== null): ?><input type="hidden" name="id" value="<?=$id?>"><?php endif; ?>
 <input type="hidden" name="existing_image" value="<?=e((string)$beer['image'])?>">
 <div class="field"><label for="name">Ale name</label><input id="name" name="name" required maxlength="80" value="<?=e((string)$beer['name'])?>"></div>

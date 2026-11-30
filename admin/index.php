@@ -60,10 +60,20 @@ if (!brewery_admin_is_authenticated()) {
     exit;
 }
 
+$csrfToken = brewery_admin_csrf_token();
+
 $beers = json_decode((string)@file_get_contents(__DIR__ . '/../live-data/data/beers.json'), true);
 if (!is_array($beers)) {
     $beers = [];
 }
+
+$visibleBeerIndices = [];
+foreach ($beers as $beerIndex => $beer) {
+    if (is_array($beer) && strtolower((string)($beer['status'] ?? 'On Tap')) !== 'off tap') {
+        $visibleBeerIndices[] = (int)$beerIndex;
+    }
+}
+$visibleBeerPositions = array_flip($visibleBeerIndices);
 
 $events = json_decode((string)@file_get_contents(__DIR__ . '/../live-data/data/events.json'), true);
 if (!is_array($events)) {
@@ -104,7 +114,9 @@ if (!empty($stats['last_updated'])) {
         h1,h2{margin-top:0}
         .row{background:#fff9e7;border:1px solid #e2c982;border-radius:12px;padding:14px;margin:10px 0}
         .row img{width:60px;height:78px;object-fit:cover;float:right;border-radius:8px}
-        .actions a,.button{display:inline-block;background:#c82020;color:#fff;text-decoration:none;padding:9px 12px;border-radius:8px;font-weight:700;margin:4px 4px 0 0}
+        .actions a,.actions button,.button{display:inline-block;background:#c82020;color:#fff;text-decoration:none;padding:9px 12px;border-radius:8px;font-family:inherit;font-size:inherit;font-weight:700;margin:4px 4px 0 0;border:0;cursor:pointer}
+        .actions form{display:inline-flex;gap:4px;flex-wrap:wrap}
+        .actions button:disabled{background:#a99b90;cursor:not-allowed;opacity:.65}
         .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
         .muted{color:#65594c;font-size:.9rem}
         .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-top:14px}
@@ -145,14 +157,26 @@ if (!empty($stats['last_updated'])) {
         <p class="muted">Last activity: <?=htmlspecialchars($lastUpdated, ENT_QUOTES, 'UTF-8')?></p>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="ales">
         <div class="top"><h2>Ales</h2><a class="button" href="beer.php">+ Add ale</a></div>
+        <p class="muted">Use Move up and Move down to set the order shown on the public guide.</p>
         <?php foreach ($beers as $i => $beer): ?>
             <div class="row">
                 <?php if (!empty($beer['image'])): ?><img src="../<?=htmlspecialchars((string)$beer['image'], ENT_QUOTES, 'UTF-8')?>" alt=""><?php endif; ?>
                 <strong><?=htmlspecialchars((string)($beer['name'] ?? ''), ENT_QUOTES, 'UTF-8')?></strong><br>
                 <span class="muted"><?=htmlspecialchars((string)($beer['status'] ?? ''), ENT_QUOTES, 'UTF-8')?> · <?=htmlspecialchars((string)($beer['description'] ?? ''), ENT_QUOTES, 'UTF-8')?></span>
-                <div class="actions"><a href="beer.php?id=<?=(int)$i?>">Edit</a></div>
+                <div class="actions">
+                    <?php if (isset($visibleBeerPositions[(int)$i])): ?>
+                        <?php $visiblePosition = (int)$visibleBeerPositions[(int)$i]; ?>
+                        <form action="reorder_beer.php" method="post">
+                            <input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8')?>">
+                            <input type="hidden" name="id" value="<?=(int)$i?>">
+                            <button type="submit" name="direction" value="up" aria-label="Move <?=htmlspecialchars((string)($beer['name'] ?? 'ale'), ENT_QUOTES, 'UTF-8')?> up" <?=$visiblePosition === 0 ? 'disabled' : ''?>>&#8593; Move up</button>
+                            <button type="submit" name="direction" value="down" aria-label="Move <?=htmlspecialchars((string)($beer['name'] ?? 'ale'), ENT_QUOTES, 'UTF-8')?> down" <?=$visiblePosition === count($visibleBeerIndices) - 1 ? 'disabled' : ''?>>&#8595; Move down</button>
+                        </form>
+                    <?php endif; ?>
+                    <a href="beer.php?id=<?=(int)$i?>">Edit</a>
+                </div>
                 <div style="clear:both"></div>
             </div>
         <?php endforeach; ?>
