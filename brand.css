@@ -13,9 +13,10 @@
 
 .intro-logo-frame,
 .hero-logo-frame {
-    position: relative;
+    display: block;
     overflow: hidden;
-    aspect-ratio: 1.5247;
+    height: auto;
+    aspect-ratio: 401 / 263;
 }
 
 .intro-logo-frame {
@@ -26,20 +27,6 @@
 .hero-logo-frame {
     width: min(78%, 340px);
     margin: -4px auto 8px;
-}
-
-.intro-logo,
-.hero-logo {
-    position: absolute;
-    top: -45.3%;
-    left: -12.2%;
-    display: block;
-    width: 123.7%;
-    max-width: none;
-    height: auto;
-    margin: 0;
-    transform: none;
-    mix-blend-mode: multiply;
 }
 
 @media (max-width: 390px) {

@@ -11,16 +11,21 @@
     <meta name="description" content="Clevedon Brewery & Tap Bar — locally brewed ales, events and opening times.">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="style.css?v=12">
-    <link rel="stylesheet" href="brand.css?v=1">
+    <link rel="stylesheet" href="brand.css?v=2">
     <link rel="stylesheet" href="christmas.css?v=2">
     <title>Welcome to Clevedon Brewery</title>
 </head>
 <body data-page="welcome">
 <main class="intro-shell">
     <section class="intro-card">
-        <div class="intro-logo-frame" aria-hidden="true">
-            <img class="intro-logo" src="assets/brewery-tap-bar-logo.png" alt="">
-        </div>
+        <svg class="intro-logo-frame" viewBox="49 119 401 263" aria-hidden="true" focusable="false">
+            <defs>
+                <filter id="intro-logo-white-key" filterUnits="userSpaceOnUse" x="0" y="0" width="496" height="502" color-interpolation-filters="sRGB">
+                    <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -3 -3 -3 0 9"/>
+                </filter>
+            </defs>
+            <image href="assets/brewery-tap-bar-logo.png" width="496" height="502" filter="url(#intro-logo-white-key)"/>
+        </svg>
         <h1 class="visually-hidden">Clevedon Brewery &amp; Tap Bar</h1>
         <p class="intro-copy">Your pocket guide to our ales, events, opening times and location.</p>
         <a class="intro-primary" href="guide.html">View Brewery Guide</a>
