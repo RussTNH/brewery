@@ -86,7 +86,7 @@ function addChristmasGreeting() {
     const host = document.body.dataset.page === "guide"
         ? document.querySelector(".hero")
         : document.querySelector(".intro-card");
-    const logo = host?.querySelector(".hero-logo, .intro-logo");
+    const logo = host?.querySelector(".hero-logo-frame, .intro-logo-frame");
     if (!host || !logo) return;
 
     const greeting = document.createElement("p");
