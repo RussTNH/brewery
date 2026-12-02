@@ -1,12 +1,109 @@
 let deferredInstallPrompt = null;
 const trackedOnceEvents = new Set();
+const CHRISTMAS_THEME_ENABLED = true;
+const CHRISTMAS_THEME_END = new Date(2027, 0, 7);
 
 document.addEventListener("DOMContentLoaded", () => {
+    setupChristmasTheme();
     registerServiceWorker();
     setupPwaInstall();
     trackPageView();
     loadBreweryContent();
 });
+
+function setupChristmasTheme() {
+    if (!CHRISTMAS_THEME_ENABLED || new Date() >= CHRISTMAS_THEME_END) return;
+
+    document.body.classList.add("christmas-theme");
+
+    const decoration = document.createElement("div");
+    decoration.className = "christmas-decor";
+    decoration.setAttribute("aria-hidden", "true");
+
+    ["left", "right"].forEach(side => {
+        const greenery = document.createElement("img");
+        greenery.className = `christmas-greenery christmas-greenery--${side}`;
+        greenery.src = "assets/christmas-greenery.svg";
+        greenery.alt = "";
+        greenery.decoding = "async";
+        greenery.draggable = false;
+        decoration.append(greenery);
+    });
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!prefersReducedMotion) {
+        const snow = document.createElement("div");
+        snow.className = "christmas-snow";
+        const flakeCount = window.matchMedia("(max-width: 600px)").matches ? 18 : 28;
+
+        for (let index = 0; index < flakeCount; index += 1) {
+            const flake = document.createElement("span");
+            flake.className = "christmas-snowflake";
+            flake.textContent = index % 5 === 0 ? "\u2744" : "\u2022";
+            flake.style.setProperty("--snow-left", `${randomBetween(0, 100).toFixed(2)}vw`);
+            flake.style.setProperty("--snow-size", `${randomBetween(7, 16).toFixed(1)}px`);
+            flake.style.setProperty("--snow-speed", `${randomBetween(11, 20).toFixed(1)}s`);
+            flake.style.setProperty("--snow-delay", `-${randomBetween(0, 20).toFixed(1)}s`);
+            flake.style.setProperty("--snow-drift", `${randomBetween(-12, 12).toFixed(1)}vw`);
+            flake.style.setProperty("--snow-opacity", randomBetween(0.28, 0.68).toFixed(2));
+            snow.append(flake);
+        }
+
+        decoration.append(snow);
+    }
+
+    const santa = document.createElement("img");
+    santa.className = "christmas-flyby";
+    santa.src = "assets/santa-flyby.svg";
+    santa.alt = "";
+    santa.decoding = "async";
+    santa.draggable = false;
+    decoration.append(santa);
+    document.body.append(decoration);
+
+    if (!prefersReducedMotion) scheduleChristmasFlyby(santa, true);
+}
+
+function scheduleChristmasFlyby(santa, firstFlight = false) {
+    let minimumDelay = firstFlight ? 7000 : 60000;
+    let maximumDelay = firstFlight ? 13000 : 120000;
+
+    if (firstFlight) {
+        try {
+            const lastFlight = Number(window.sessionStorage.getItem("brewery-christmas-flyby"));
+            const remainingCooldown = 60000 - (Date.now() - lastFlight);
+            if (lastFlight > 0 && remainingCooldown > 0) {
+                minimumDelay += remainingCooldown;
+                maximumDelay += remainingCooldown;
+            }
+        } catch (error) {
+            // The decoration still works if private browsing blocks session storage.
+        }
+    }
+
+    window.setTimeout(() => {
+        if (document.visibilityState !== "visible") {
+            scheduleChristmasFlyby(santa, true);
+            return;
+        }
+
+        try {
+            window.sessionStorage.setItem("brewery-christmas-flyby", String(Date.now()));
+        } catch (error) {
+            // The flight does not depend on session storage.
+        }
+
+        santa.classList.add("is-flying");
+        santa.addEventListener("animationend", () => {
+            santa.classList.remove("is-flying");
+            scheduleChristmasFlyby(santa);
+        }, { once: true });
+    }, randomBetween(minimumDelay, maximumDelay));
+}
+
+function randomBetween(minimum, maximum) {
+    return minimum + Math.random() * (maximum - minimum);
+}
 
 function trackEvent(eventName, { once = false } = {}) {
     if (once && trackedOnceEvents.has(eventName)) return;

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 190" role="presentation">
+  <defs>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#2f7a3d"/>
+      <stop offset="1" stop-color="#0f4827"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffe27b"/>
+      <stop offset="1" stop-color="#d99b16"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="#174f2c" stroke-linecap="round">
+    <path d="M28 28c55 18 108 57 173 126" stroke-width="7"/>
+    <path d="M76 40c48 35 98 64 176 100" stroke-width="5"/>
+    <path d="M112 47c29 38 53 75 68 126" stroke-width="4"/>
+  </g>
+  <g fill="url(#leaf)" stroke="#0b3d22" stroke-width="2">
+    <path d="M31 15l17 8 16-10 2 19 17 8-17 10-1 20-17-10-19 7 5-19-13-14 19-2z"/>
+    <path d="M70 31l18 7 14-12 4 19 18 6-15 12 1 20-18-9-18 9 3-20-14-13 19-3z"/>
+    <path d="M102 54l17 7 15-11 3 19 18 7-16 11 1 20-17-9-19 8 4-19-14-14 19-2z"/>
+    <path d="M135 83l17 7 15-11 3 19 18 7-15 12v19l-18-9-18 8 4-19-14-14 19-2z"/>
+  </g>
+  <g fill="#718a52" stroke="#3f6033" stroke-width="2">
+    <ellipse cx="118" cy="40" rx="20" ry="8" transform="rotate(34 118 40)"/>
+    <ellipse cx="146" cy="63" rx="21" ry="8" transform="rotate(45 146 63)"/>
+    <ellipse cx="176" cy="87" rx="22" ry="8" transform="rotate(36 176 87)"/>
+    <ellipse cx="202" cy="105" rx="21" ry="8" transform="rotate(16 202 105)"/>
+    <ellipse cx="159" cy="99" rx="21" ry="8" transform="rotate(76 159 99)"/>
+    <ellipse cx="177" cy="132" rx="22" ry="8" transform="rotate(67 177 132)"/>
+    <ellipse cx="224" cy="127" rx="21" ry="8" transform="rotate(25 224 127)"/>
+    <ellipse cx="252" cy="139" rx="20" ry="8" transform="rotate(8 252 139)"/>
+  </g>
+  <g fill="#fff8dc" stroke="#b8aa7c" stroke-width="2">
+    <circle cx="138" cy="48" r="7"/><circle cx="158" cy="74" r="7"/>
+    <circle cx="181" cy="101" r="7"/><circle cx="196" cy="122" r="7"/>
+    <circle cx="232" cy="139" r="7"/>
+  </g>
+  <g fill="#c82020" stroke="#8f1212" stroke-width="2">
+    <circle cx="66" cy="58" r="10"/><circle cx="83" cy="61" r="10"/>
+    <circle cx="76" cy="76" r="10"/><circle cx="95" cy="78" r="9"/>
+  </g>
+  <g fill="url(#ribbon)" stroke="#a86e08" stroke-width="2">
+    <path d="M87 16c-20-15-37-7-32 10 4 14 20 16 34 6z"/>
+    <path d="M91 17c19-16 37-9 33 8-4 14-20 17-34 8z"/>
+    <path d="M84 29l-19 47 20-10 10 18 4-51z"/>
+    <path d="M96 30l17 45-18-9-11 18 3-52z"/>
+    <circle cx="90" cy="28" r="11"/>
+  </g>
+</svg>

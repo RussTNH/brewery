@@ -1,0 +1,138 @@
+/* Temporary Christmas layer. app.js stops adding it after 6 January 2027. */
+.christmas-decor {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+}
+
+.christmas-greenery {
+    position: absolute;
+    top: max(-8px, calc(env(safe-area-inset-top) - 8px));
+    z-index: 2;
+    width: clamp(86px, 11vw, 142px);
+    height: auto;
+    filter: drop-shadow(0 4px 3px #42100d55);
+}
+
+.christmas-greenery--left {
+    left: -12px;
+}
+
+.christmas-greenery--right {
+    right: -12px;
+    transform: scaleX(-1);
+}
+
+.christmas-snow {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.christmas-snowflake {
+    position: absolute;
+    top: -12vh;
+    left: var(--snow-left);
+    color: #fff;
+    font-size: var(--snow-size);
+    line-height: 1;
+    text-shadow: 0 1px 3px #6d171788;
+    opacity: 0;
+    will-change: transform;
+    animation: christmas-snowfall var(--snow-speed) linear var(--snow-delay) infinite;
+}
+
+.christmas-flyby {
+    position: absolute;
+    top: max(64px, calc(env(safe-area-inset-top) + 48px));
+    left: 0;
+    z-index: 1;
+    width: min(75vw, 500px);
+    height: auto;
+    opacity: 0;
+    transform: translate3d(-115%, 0, 0);
+    filter: drop-shadow(0 6px 5px #2d0c0b66);
+    will-change: transform, opacity;
+}
+
+.christmas-flyby.is-flying {
+    animation: christmas-santa-flyby 9s linear 1;
+}
+
+@keyframes christmas-snowfall {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, -8vh, 0) rotate(0deg);
+    }
+
+    10%, 88% {
+        opacity: var(--snow-opacity);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate3d(var(--snow-drift), 120vh, 0) rotate(420deg);
+    }
+}
+
+@keyframes christmas-santa-flyby {
+    0% {
+        opacity: 0;
+        transform: translate3d(-115%, 8px, 0) rotate(-1deg);
+    }
+
+    6% {
+        opacity: .96;
+    }
+
+    32% {
+        transform: translate3d(20vw, -5px, 0) rotate(1deg);
+    }
+
+    66% {
+        transform: translate3d(62vw, 6px, 0) rotate(-1deg);
+    }
+
+    94% {
+        opacity: .96;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate3d(calc(100vw + 20%), -4px, 0) rotate(1deg);
+    }
+}
+
+@media (max-width: 600px) {
+    .christmas-greenery {
+        width: clamp(72px, 23vw, 98px);
+    }
+
+    .christmas-greenery--left {
+        left: -18px;
+    }
+
+    .christmas-greenery--right {
+        right: -18px;
+    }
+
+    .christmas-flyby {
+        top: max(70px, calc(env(safe-area-inset-top) + 52px));
+        width: min(82vw, 420px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .christmas-snow,
+    .christmas-flyby {
+        display: none;
+    }
+}
