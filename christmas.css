@@ -1,4 +1,31 @@
 /* Temporary Christmas layer. app.js stops adding it after 6 January 2027. */
+.christmas-theme .intro-card {
+    border-color: #1f5a36;
+    box-shadow: 0 0 0 3px #ffbd16, 0 18px 42px #5d130f66;
+}
+
+.christmas-theme .hero {
+    border-color: #1f5a36;
+    box-shadow: 0 0 0 3px #ffbd16, 0 12px 28px #5d130f55;
+}
+
+.intro-card .christmas-greeting,
+.hero .christmas-greeting {
+    width: fit-content;
+    margin: -6px auto 9px;
+    padding: 6px 13px;
+    border: 1px solid #ffbd16;
+    border-radius: 999px;
+    background: #1f5a36;
+    color: #fff0b8;
+    box-shadow: 0 3px 0 #123c24;
+    font-size: .73rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
 .christmas-decor {
     position: fixed;
     inset: 0;
@@ -8,11 +35,74 @@
     user-select: none;
 }
 
+.christmas-lights {
+    position: absolute;
+    top: max(0px, env(safe-area-inset-top));
+    right: 0;
+    left: 0;
+    z-index: 3;
+    height: 48px;
+}
+
+.christmas-lights::before {
+    position: absolute;
+    top: -9px;
+    right: 3%;
+    left: 3%;
+    height: 38px;
+    border-bottom: 3px solid #174f2c;
+    border-radius: 0 0 50% 50%;
+    content: "";
+    filter: drop-shadow(0 1px 1px #42100d66);
+}
+
+.christmas-light {
+    position: absolute;
+    top: var(--light-drop);
+    left: var(--light-left);
+    width: 10px;
+    height: 15px;
+    border: 1px solid #4e2917aa;
+    border-radius: 45% 45% 55% 55%;
+    background: var(--bulb-colour);
+    box-shadow: 0 0 5px var(--bulb-colour), 0 0 11px var(--bulb-colour);
+    transform: translateX(-50%);
+    transform-origin: 50% 0;
+    animation: christmas-twinkle 2.2s ease-in-out var(--light-delay) infinite;
+}
+
+.christmas-light::before {
+    position: absolute;
+    top: -5px;
+    left: 2px;
+    width: 4px;
+    height: 5px;
+    border-radius: 2px 2px 0 0;
+    background: #174f2c;
+    content: "";
+}
+
+.christmas-light--0 {
+    --bulb-colour: #ffda47;
+}
+
+.christmas-light--1 {
+    --bulb-colour: #fff7d6;
+}
+
+.christmas-light--2 {
+    --bulb-colour: #4db568;
+}
+
+.christmas-light--3 {
+    --bulb-colour: #ff5b5b;
+}
+
 .christmas-greenery {
     position: absolute;
     top: max(-8px, calc(env(safe-area-inset-top) - 8px));
-    z-index: 2;
-    width: clamp(86px, 11vw, 142px);
+    z-index: 4;
+    width: clamp(120px, 15vw, 185px);
     height: auto;
     filter: drop-shadow(0 4px 3px #42100d55);
 }
@@ -29,7 +119,7 @@
 .christmas-snow {
     position: absolute;
     inset: 0;
-    z-index: 0;
+    z-index: 1;
     overflow: hidden;
 }
 
@@ -40,7 +130,7 @@
     color: #fff;
     font-size: var(--snow-size);
     line-height: 1;
-    text-shadow: 0 1px 3px #6d171788;
+    text-shadow: 0 0 4px #fff, 0 1px 3px #48627fcc, 0 0 8px #d9f2ff;
     opacity: 0;
     will-change: transform;
     animation: christmas-snowfall var(--snow-speed) linear var(--snow-delay) infinite;
@@ -50,7 +140,7 @@
     position: absolute;
     top: max(64px, calc(env(safe-area-inset-top) + 48px));
     left: 0;
-    z-index: 1;
+    z-index: 2;
     width: min(75vw, 500px);
     height: auto;
     opacity: 0;
@@ -61,6 +151,18 @@
 
 .christmas-flyby.is-flying {
     animation: christmas-santa-flyby 9s linear 1;
+}
+
+@keyframes christmas-twinkle {
+    0%, 100% {
+        opacity: .72;
+        transform: translateX(-50%) scale(.88);
+    }
+
+    50% {
+        opacity: 1;
+        transform: translateX(-50%) scale(1.08);
+    }
 }
 
 @keyframes christmas-snowfall {
@@ -109,7 +211,7 @@
 
 @media (max-width: 600px) {
     .christmas-greenery {
-        width: clamp(72px, 23vw, 98px);
+        width: clamp(105px, 29vw, 135px);
     }
 
     .christmas-greenery--left {
@@ -134,5 +236,11 @@
     .christmas-snow,
     .christmas-flyby {
         display: none;
+    }
+
+    .christmas-light {
+        opacity: 1;
+        transform: translateX(-50%);
+        animation: none;
     }
 }

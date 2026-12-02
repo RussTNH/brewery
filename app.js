@@ -15,10 +15,27 @@ function setupChristmasTheme() {
     if (!CHRISTMAS_THEME_ENABLED || new Date() >= CHRISTMAS_THEME_END) return;
 
     document.body.classList.add("christmas-theme");
+    addChristmasGreeting();
 
     const decoration = document.createElement("div");
     decoration.className = "christmas-decor";
     decoration.setAttribute("aria-hidden", "true");
+
+    const isCompactScreen = window.matchMedia("(max-width: 600px)").matches;
+    const lights = document.createElement("div");
+    lights.className = "christmas-lights";
+    const lightCount = isCompactScreen ? 10 : 16;
+
+    for (let index = 0; index < lightCount; index += 1) {
+        const bulb = document.createElement("span");
+        bulb.className = `christmas-light christmas-light--${index % 4}`;
+        bulb.style.setProperty("--light-left", `${((index + 0.5) / lightCount * 100).toFixed(2)}%`);
+        bulb.style.setProperty("--light-drop", `${12 + Math.sin(index / (lightCount - 1) * Math.PI) * 15}px`);
+        bulb.style.setProperty("--light-delay", `-${(index * 0.19).toFixed(2)}s`);
+        lights.append(bulb);
+    }
+
+    decoration.append(lights);
 
     ["left", "right"].forEach(side => {
         const greenery = document.createElement("img");
@@ -34,18 +51,19 @@ function setupChristmasTheme() {
     if (!prefersReducedMotion) {
         const snow = document.createElement("div");
         snow.className = "christmas-snow";
-        const flakeCount = window.matchMedia("(max-width: 600px)").matches ? 18 : 28;
+        const flakeCount = isCompactScreen ? 30 : 44;
 
         for (let index = 0; index < flakeCount; index += 1) {
             const flake = document.createElement("span");
-            flake.className = "christmas-snowflake";
-            flake.textContent = index % 5 === 0 ? "\u2744" : "\u2022";
+            const isCrystal = index % 3 === 0;
+            flake.className = `christmas-snowflake christmas-snowflake--${isCrystal ? "crystal" : "dot"}`;
+            flake.textContent = isCrystal ? "\u2744" : "\u2022";
             flake.style.setProperty("--snow-left", `${randomBetween(0, 100).toFixed(2)}vw`);
-            flake.style.setProperty("--snow-size", `${randomBetween(7, 16).toFixed(1)}px`);
-            flake.style.setProperty("--snow-speed", `${randomBetween(11, 20).toFixed(1)}s`);
-            flake.style.setProperty("--snow-delay", `-${randomBetween(0, 20).toFixed(1)}s`);
+            flake.style.setProperty("--snow-size", `${randomBetween(8, 20).toFixed(1)}px`);
+            flake.style.setProperty("--snow-speed", `${randomBetween(9, 17).toFixed(1)}s`);
+            flake.style.setProperty("--snow-delay", `-${randomBetween(0, 17).toFixed(1)}s`);
             flake.style.setProperty("--snow-drift", `${randomBetween(-12, 12).toFixed(1)}vw`);
-            flake.style.setProperty("--snow-opacity", randomBetween(0.28, 0.68).toFixed(2));
+            flake.style.setProperty("--snow-opacity", randomBetween(0.46, 0.88).toFixed(2));
             snow.append(flake);
         }
 
@@ -64,14 +82,27 @@ function setupChristmasTheme() {
     if (!prefersReducedMotion) scheduleChristmasFlyby(santa, true);
 }
 
+function addChristmasGreeting() {
+    const host = document.body.dataset.page === "guide"
+        ? document.querySelector(".hero")
+        : document.querySelector(".intro-card");
+    const logo = host?.querySelector(".hero-logo, .intro-logo");
+    if (!host || !logo) return;
+
+    const greeting = document.createElement("p");
+    greeting.className = "christmas-greeting";
+    greeting.textContent = "Merry Christmas";
+    logo.insertAdjacentElement("afterend", greeting);
+}
+
 function scheduleChristmasFlyby(santa, firstFlight = false) {
-    let minimumDelay = firstFlight ? 7000 : 60000;
-    let maximumDelay = firstFlight ? 13000 : 120000;
+    let minimumDelay = firstFlight ? 5000 : 45000;
+    let maximumDelay = firstFlight ? 9000 : 80000;
 
     if (firstFlight) {
         try {
             const lastFlight = Number(window.sessionStorage.getItem("brewery-christmas-flyby"));
-            const remainingCooldown = 60000 - (Date.now() - lastFlight);
+            const remainingCooldown = 45000 - (Date.now() - lastFlight);
             if (lastFlight > 0 && remainingCooldown > 0) {
                 minimumDelay += remainingCooldown;
                 maximumDelay += remainingCooldown;
