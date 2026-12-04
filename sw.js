@@ -1,5 +1,5 @@
-const CACHE_NAME = "clevedon-brewery-pwa-v8";
-const APP_FILES = ["./","index.html","guide.html","style.css?v=12","brand.css?v=2","christmas.css?v=3","app.js?v=9","manifest.webmanifest","assets/icon-192.png","assets/icon-512.png","assets/brewery-tap-bar-logo.png","assets/ipa.svg","assets/bs21.svg","assets/foolsgold.jpg","assets/christmas-greenery.svg","assets/santa-flyby.svg"];
+const CACHE_NAME = "clevedon-brewery-pwa-v9";
+const APP_FILES = ["./","index.html","guide.html","style.css?v=12","brand.css?v=2","christmas.css?v=4","app.js?v=10","manifest.webmanifest","assets/icon-192.png","assets/icon-512.png","assets/brewery-tap-bar-logo.png","assets/ipa.svg","assets/bs21.svg","assets/foolsgold.jpg","assets/christmas-greenery.svg","assets/santa-flyby.svg","assets/christmas-gift-poster.png"];
 
 self.addEventListener("install", event => {
     event.waitUntil(

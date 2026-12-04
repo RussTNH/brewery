@@ -81,6 +81,7 @@ function setupChristmasTheme() {
     document.body.append(decoration);
 
     if (!prefersReducedMotion) scheduleChristmasFlyby(santa, true);
+    setupChristmasGiftPoster();
 }
 
 function addChristmasGreeting() {
@@ -94,6 +95,102 @@ function addChristmasGreeting() {
     greeting.className = "christmas-greeting";
     greeting.textContent = "Merry Christmas";
     logo.insertAdjacentElement("afterend", greeting);
+}
+
+function setupChristmasGiftPoster() {
+    const dismissalKey = "brewery-christmas-gift-poster-2026";
+
+    try {
+        if (window.sessionStorage.getItem(dismissalKey) === "dismissed") return;
+    } catch (error) {
+        // The poster still works if private browsing blocks session storage.
+    }
+
+    const pageRoot = document.querySelector("main");
+    const previouslyFocused = document.activeElement;
+    const pageWasInert = pageRoot?.inert === true;
+
+    const modal = document.createElement("div");
+    modal.className = "christmas-gift-modal";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-labelledby", "christmas-gift-title");
+    modal.setAttribute("aria-describedby", "christmas-gift-description");
+
+    const dialog = document.createElement("div");
+    dialog.className = "christmas-gift-dialog";
+
+    const heading = document.createElement("h2");
+    heading.id = "christmas-gift-title";
+    heading.className = "visually-hidden";
+    heading.textContent = "Christmas gifts from Clevedon Brewery";
+
+    const description = document.createElement("p");
+    description.id = "christmas-gift-description";
+    description.className = "visually-hidden";
+    description.textContent = "Choose a locally brewed ale gift box or Clevedon Brewery membership for 2027. Visit the Tap Bar and ask us for details.";
+
+    const closeButton = document.createElement("button");
+    closeButton.className = "christmas-gift-close";
+    closeButton.type = "button";
+    closeButton.setAttribute("aria-label", "Close Christmas gift poster");
+    closeButton.append("Close ");
+
+    const closeIcon = document.createElement("span");
+    closeIcon.setAttribute("aria-hidden", "true");
+    closeIcon.textContent = "\u00d7";
+    closeButton.append(closeIcon);
+
+    const poster = document.createElement("img");
+    poster.className = "christmas-gift-poster";
+    poster.src = "assets/christmas-gift-poster.png";
+    poster.alt = "Clevedon Brewery Christmas gift poster advertising locally brewed ale gift boxes and 2027 brewery memberships.";
+    poster.width = 1536;
+    poster.height = 2186;
+    poster.loading = "eager";
+    poster.decoding = "async";
+    poster.fetchPriority = "high";
+
+    dialog.append(closeButton, heading, description, poster);
+    modal.append(dialog);
+    document.body.append(modal);
+    document.body.classList.add("gift-poster-open");
+    if (pageRoot) pageRoot.inert = true;
+
+    const closePoster = () => {
+        document.removeEventListener("keydown", handleKeydown);
+        closeButton.removeEventListener("click", closePoster);
+        modal.remove();
+        document.body.classList.remove("gift-poster-open");
+        if (pageRoot) pageRoot.inert = pageWasInert;
+
+        try {
+            window.sessionStorage.setItem(dismissalKey, "dismissed");
+        } catch (error) {
+            // Closing the poster does not depend on session storage.
+        }
+
+        if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) {
+            previouslyFocused.focus({ preventScroll: true });
+        }
+    };
+
+    function handleKeydown(event) {
+        if (event.key === "Escape") {
+            event.preventDefault();
+            closePoster();
+            return;
+        }
+
+        if (event.key === "Tab") {
+            event.preventDefault();
+            closeButton.focus({ preventScroll: true });
+        }
+    }
+
+    closeButton.addEventListener("click", closePoster);
+    document.addEventListener("keydown", handleKeydown);
+    window.requestAnimationFrame(() => closeButton.focus({ preventScroll: true }));
 }
 
 function setupChristmasCountdown() {
