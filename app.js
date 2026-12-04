@@ -16,6 +16,7 @@ function setupChristmasTheme() {
 
     document.body.classList.add("christmas-theme");
     addChristmasGreeting();
+    setupChristmasCountdown();
 
     const decoration = document.createElement("div");
     decoration.className = "christmas-decor";
@@ -93,6 +94,150 @@ function addChristmasGreeting() {
     greeting.className = "christmas-greeting";
     greeting.textContent = "Merry Christmas";
     logo.insertAdjacentElement("afterend", greeting);
+}
+
+function setupChristmasCountdown() {
+    const hero = document.querySelector(".hero");
+    if (!hero) return;
+
+    const tagline = Array.from(hero.children).find(element =>
+        element.tagName === "P" && !element.classList.contains("christmas-greeting")
+    );
+    if (!tagline) return;
+
+    const christmasDay = Date.parse("2026-12-25T00:00:00Z");
+    const boxingDay = Date.parse("2026-12-26T00:00:00Z");
+    if (Date.now() >= boxingDay) return;
+
+    const countdown = document.createElement("section");
+    countdown.className = "christmas-countdown";
+    countdown.setAttribute("aria-label", "Countdown to Christmas Day");
+
+    const heading = document.createElement("p");
+    heading.className = "christmas-countdown-heading";
+    heading.textContent = "Christmas Countdown";
+    countdown.append(heading);
+
+    const grid = document.createElement("div");
+    grid.className = "christmas-countdown-grid";
+    grid.setAttribute("role", "timer");
+
+    const values = new Map();
+    [
+        ["days", "Days"],
+        ["hours", "Hours"],
+        ["minutes", "Minutes"],
+        ["seconds", "Seconds"]
+    ].forEach(([key, label]) => {
+        const ornament = document.createElement("div");
+        ornament.className = "christmas-countdown-ornament";
+        ornament.setAttribute("aria-label", `0 ${label.toLowerCase()}`);
+
+        const value = document.createElement("span");
+        value.className = "christmas-countdown-value";
+        value.textContent = "00";
+        values.set(key, value);
+
+        const labelElement = document.createElement("span");
+        labelElement.className = "christmas-countdown-label";
+        labelElement.textContent = label;
+
+        ornament.append(value, labelElement);
+        grid.append(ornament);
+    });
+    countdown.append(grid);
+
+    const caption = document.createElement("p");
+    caption.className = "christmas-countdown-caption";
+    caption.textContent = "Until Christmas Day";
+    countdown.append(caption);
+    tagline.insertAdjacentElement("afterend", countdown);
+
+    let timer = null;
+    let isComplete = false;
+    let lastSummaryMinute = null;
+
+    const cleanupCountdown = () => {
+        if (timer !== null) window.clearTimeout(timer);
+        timer = null;
+        document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+
+    const updateCountdown = () => {
+        const now = Date.now();
+        if (now >= boxingDay) {
+            cleanupCountdown();
+            countdown.remove();
+            return "finished";
+        }
+
+        const remaining = christmasDay - now;
+
+        if (remaining <= 0) {
+            if (!isComplete) {
+                isComplete = true;
+                countdown.classList.add("is-complete");
+                countdown.setAttribute("aria-label", "Merry Christmas from Clevedon Brewery and Tap Bar");
+                heading.setAttribute("role", "status");
+                heading.textContent = "Merry Christmas!";
+                grid.hidden = true;
+                caption.textContent = "From everyone at Clevedon Brewery & Tap Bar";
+            }
+            return "complete";
+        }
+
+        const totalSeconds = Math.ceil(remaining / 1000);
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor(totalSeconds % 86400 / 3600);
+        const minutes = Math.floor(totalSeconds % 3600 / 60);
+        const seconds = totalSeconds % 60;
+
+        const setUnit = (key, amount, singularLabel) => {
+            const value = values.get(key);
+            value.textContent = String(amount).padStart(2, "0");
+            const label = amount === 1 ? singularLabel : `${singularLabel}s`;
+            value.parentElement.setAttribute("aria-label", `${amount} ${label}`);
+        };
+        setUnit("days", days, "day");
+        setUnit("hours", hours, "hour");
+        setUnit("minutes", minutes, "minute");
+        setUnit("seconds", seconds, "second");
+
+        const summaryMinute = Math.floor(totalSeconds / 60);
+        if (summaryMinute !== lastSummaryMinute) {
+            lastSummaryMinute = summaryMinute;
+            const dayLabel = days === 1 ? "day" : "days";
+            const hourLabel = hours === 1 ? "hour" : "hours";
+            const minuteLabel = minutes === 1 ? "minute" : "minutes";
+            countdown.setAttribute("aria-label", `${days} ${dayLabel}, ${hours} ${hourLabel} and ${minutes} ${minuteLabel} until Christmas Day`);
+        }
+        return "countdown";
+    };
+
+    const scheduleNextUpdate = () => {
+        if (timer !== null) window.clearTimeout(timer);
+        timer = null;
+
+        const state = updateCountdown();
+        if (state === "finished" || document.visibilityState === "hidden") return;
+
+        const delay = state === "complete"
+            ? Math.max(1000, boxingDay - Date.now() + 50)
+            : 1000 - Date.now() % 1000 + 20;
+        timer = window.setTimeout(scheduleNextUpdate, delay);
+    };
+
+    function handleVisibilityChange() {
+        if (document.visibilityState === "hidden") {
+            if (timer !== null) window.clearTimeout(timer);
+            timer = null;
+            return;
+        }
+        scheduleNextUpdate();
+    }
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    scheduleNextUpdate();
 }
 
 function scheduleChristmasFlyby(santa, firstFlight = false) {

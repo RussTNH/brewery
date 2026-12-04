@@ -26,6 +26,165 @@
     text-transform: uppercase;
 }
 
+.hero .christmas-countdown {
+    position: relative;
+    width: min(100%, 380px);
+    margin: 18px auto 3px;
+    padding: 13px 8px 11px;
+    border: 2px solid #174f2c;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #fff9e7f2, #ffe7a1f2);
+    box-shadow: inset 0 0 0 2px #ffbd16, 0 5px 0 #8f1212, 0 9px 18px #5d130f44;
+    color: #211b15;
+}
+
+.hero .christmas-countdown-heading {
+    width: fit-content;
+    margin: 0 auto 2px;
+    color: #174f2c;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: .94rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.christmas-countdown-heading::before,
+.christmas-countdown-heading::after {
+    color: #c82020;
+    content: "✦";
+    font-size: .8em;
+}
+
+.christmas-countdown-heading::before {
+    margin-right: 7px;
+}
+
+.christmas-countdown-heading::after {
+    margin-left: 7px;
+}
+
+.christmas-countdown-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(4px, 1.5vw, 9px);
+    max-width: 310px;
+    margin: 0 auto;
+    padding: 20px 2px 2px;
+}
+
+.christmas-countdown-grid::before {
+    position: absolute;
+    top: 8px;
+    right: 5%;
+    left: 5%;
+    height: 3px;
+    border-radius: 999px;
+    background: #174f2c;
+    box-shadow: 0 1px 0 #ffbd16;
+    content: "";
+}
+
+.christmas-countdown-ornament {
+    --ornament-dark: #8f1212;
+    --ornament-main: #c82020;
+    position: relative;
+    display: grid;
+    width: clamp(48px, 14vw, 64px);
+    aspect-ratio: 1;
+    margin: auto;
+    place-content: center;
+    border: 2px solid #ffbd16;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 22%, #ffffffd9 0 4%, transparent 5% 19%), linear-gradient(145deg, var(--ornament-main), var(--ornament-dark));
+    box-shadow: inset -5px -6px 8px #42100d44, inset 3px 3px 5px #ffffff33, 0 3px 0 var(--ornament-dark);
+    color: #fff0b8;
+    text-align: center;
+    transform-origin: 50% -16px;
+    animation: christmas-bauble-sway 3.8s ease-in-out infinite alternate;
+}
+
+.christmas-countdown-ornament:nth-child(even) {
+    --ornament-dark: #123c24;
+    --ornament-main: #2f7a3d;
+    animation-delay: -1.9s;
+}
+
+.christmas-countdown-ornament::before {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    width: 15px;
+    height: 8px;
+    border: 1px solid #9d6b08;
+    border-radius: 3px 3px 1px 1px;
+    background: linear-gradient(90deg, #d99b16, #ffe27b, #d99b16);
+    content: "";
+    transform: translateX(-50%);
+}
+
+.christmas-countdown-ornament::after {
+    position: absolute;
+    top: -17px;
+    left: 50%;
+    width: 2px;
+    height: 10px;
+    background: #174f2c;
+    content: "";
+    transform: translateX(-50%);
+}
+
+.christmas-countdown-value,
+.christmas-countdown-label {
+    display: block;
+}
+
+.christmas-countdown-value {
+    min-width: 2ch;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.2rem, 4.5vw, 1.55rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: .95;
+    text-shadow: 0 2px 0 #5d130f99;
+}
+
+.christmas-countdown-label {
+    margin-top: 3px;
+    font-size: clamp(.66rem, 2.2vw, .72rem);
+    font-weight: 700;
+    letter-spacing: .02em;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.hero .christmas-countdown-caption {
+    margin: 8px 0 0;
+    color: #8f1212;
+    font-size: .68rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.hero .christmas-countdown.is-complete {
+    padding: 18px 12px 15px;
+}
+
+.hero .christmas-countdown.is-complete .christmas-countdown-heading {
+    color: #c82020;
+    font-size: 1.08rem;
+}
+
+.hero .christmas-countdown.is-complete .christmas-countdown-caption {
+    color: #174f2c;
+    font-size: .75rem;
+    letter-spacing: .06em;
+}
+
 .christmas-decor {
     position: fixed;
     inset: 0;
@@ -165,6 +324,16 @@
     }
 }
 
+@keyframes christmas-bauble-sway {
+    0% {
+        transform: rotate(-1.3deg);
+    }
+
+    100% {
+        transform: rotate(1.3deg);
+    }
+}
+
 @keyframes christmas-snowfall {
     0% {
         opacity: 0;
@@ -241,6 +410,11 @@
     .christmas-light {
         opacity: 1;
         transform: translateX(-50%);
+        animation: none;
+    }
+
+    .christmas-countdown-ornament {
+        transform: none;
         animation: none;
     }
 }
